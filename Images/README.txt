@@ -1,0 +1,41 @@
+Place your 38 PNG image files directly inside this Images/ folder before pushing to GitHub.
+Filenames are case-sensitive on GitHub's Linux build servers:
+
+  - mps125_pendulum.png
+  - mps125_res_force.png
+  - mps125_force_example.png
+  - mps125_jaden_willow.png
+  - mps125_jaden_willow2.png
+  - mps125_contact_force.png
+  - mps125_block_on_inclined_plane.png
+  - mps125_inclined_particle_resolve.png
+  - mps125_inclined_particle_forces.png
+  - mps125_block_on_inclined_plane_fric.png
+  - mps125_heading_footballs.png
+  - mps125_collision.png
+  - mps125_collision2.png
+  - mps125_planet_round_sun.png
+  - mps125_grav_close_to_earth.png
+  - mps125_ball_air_res.png
+  - mps125_terminal_velocity.png
+  - mps125_ball_throw.png
+  - mps125_pushing_car.png
+  - mps125_work_nd.png
+  - mps125_sledge.png
+  - mps125_skier.png
+  - mps125_train.png
+  - mps125_simple_pendulum.png
+  - mps125_phase_plane_sp2.png
+  - mps125_lin_planar_example.png
+  - mps125_phase_plane_un.png
+  - mps125_saddle.png
+  - mps125_complex2real.png
+  - mps125_eqpt_classification.png
+  - mps125_spiral_ex.png
+  - mps125_planar_nonlin_ex.png
+  - mps125_simp_comp_asym.png
+  - mps125_simp_comp_strong.png
+  - mps125_simple_nullclines.png
+  - mps125_simple_nullclines_phase.png
+  - mps125_sir_A.png
+  - mps125_sir_B.png
