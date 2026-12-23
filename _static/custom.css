@@ -1,0 +1,81 @@
+/* Clean sans-serif styling matching MPS125 online notes */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.65;
+}
+
+/* Front page Module Information box */
+.module-info-box {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  background-color: var(--pst-color-surface, #f8fafc);
+  margin: 1.25rem 0;
+}
+
+/* Theorem / Definition / Example / Proposition callout accents */
+.proof.definition {
+  border-left: 4px solid #2563eb;
+}
+
+.proof.example {
+  border-left: 4px solid #059669;
+}
+
+.proof.proposition,
+.proof.theorem {
+  border-left: 4px solid #7c3aed;
+}
+
+/* Multi-panel figure (e.g., SIR model top & bottom panels) */
+img.multi-panel-top {
+  margin-bottom: 0.25rem !important;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+figure.multi-panel-bottom {
+  margin-top: 0 !important;
+}
+
+/* Homework exercise lists and alphabetic sub-questions (a), (b), (c) */
+.homework-list > ol {
+  padding-left: 2rem;
+}
+
+.homework-list > ol > li {
+  margin-bottom: 0.85rem;
+}
+
+.homework-list ol ol,
+.proof ol {
+  list-style-type: none;
+  counter-reset: subitem;
+  padding-left: 1.75rem;
+  margin-top: 0.4rem;
+}
+
+.homework-list ol ol > li,
+.proof ol > li {
+  counter-increment: subitem;
+  position: relative;
+  margin-bottom: 0.35rem;
+}
+
+.homework-list ol ol > li::before,
+.proof ol > li::before {
+  content: "(" counter(subitem, lower-alpha) ") ";
+  position: absolute;
+  left: -1.75rem;
+  font-weight: 500;
+}
+
+/* Clean clickable equation links */
+a.eq-ref {
+  text-decoration: none;
+}
+
+a.eq-ref:hover {
+  text-decoration: underline;
+}
