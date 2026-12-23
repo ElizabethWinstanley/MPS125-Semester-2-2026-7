@@ -1,4 +1,4 @@
-"""
+r"""
 Sphinx extension for dynamic cross-page numbering with editable starting counters
 read directly from the YAML front matter of index.md.
 
@@ -25,6 +25,7 @@ from docutils.parsers.rst import Directive
 from sphinx.application import Sphinx
 from sphinx.util import logging
 from sphinx.util.docutils import SphinxRole
+from sphinx_proof.nodes import NODE_TYPES
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +40,8 @@ DEFAULT_COUNTERS: Dict[str, int] = {
     "theorem": 1,
     "exercise": 47,
 }
+
+PROOF_COUNTER_TYPES = ("definition", "example", "proposition", "theorem")
 
 
 # ---------------------------------------------------------------------------
@@ -66,6 +69,36 @@ def visit_homework_html(self, node):
 
 def depart_homework_html(self, node):
     self.body.append("</div>\n")
+
+
+def visit_proof_enumerable_html(self, node):
+    self.body.append(self.starttag(node, "div", CLASS="admonition"))
+
+
+def depart_proof_enumerable_html(self, node):
+    proof_numbers = getattr(self.builder.env, "_custom_proof_numbers_by_id", {})
+    node_ids = node.attributes.get("ids", [])
+    docname = getattr(self.builder, "current_docname", "")
+    number = next(
+        (
+            proof_numbers[(docname, node_id)]
+            for node_id in node_ids
+            if (docname, node_id) in proof_numbers
+        ),
+        None,
+    )
+    if number is not None:
+        proof_type = (
+            node.attributes.get("type")
+            or node.attributes.get("countertype")
+            or node.attributes.get("realtype")
+            or ""
+        )
+        for idx in range(len(self.body) - 1, -1, -1):
+            if 'class="caption-number"' in self.body[idx]:
+                self.body[idx + 1] = f"{proof_type.title()} {number} "
+                break
+    self.body.append("</div>")
 
 
 class EqRefRole(SphinxRole):
@@ -228,10 +261,12 @@ def on_builder_inited(app: Sphinx):
         app.env._custom_hw_counts = {}
     if not hasattr(app.env, "_custom_hw_heading_ids"):
         app.env._custom_hw_heading_ids = {}
+    if not hasattr(app.env, "_custom_proof_nodes"):
+        app.env._custom_proof_nodes = {}
 
 
 def on_env_purge_doc(app: Sphinx, env, docname: str):
-    for attr in ("_custom_math_blocks", "_custom_hw_counts", "_custom_hw_heading_ids"):
+    for attr in ("_custom_math_blocks", "_custom_hw_counts", "_custom_hw_heading_ids", "_custom_proof_nodes"):
         d = getattr(env, attr, None)
         if isinstance(d, dict):
             d.pop(docname, None)
@@ -267,6 +302,17 @@ def on_doctree_read(app: Sphinx, doctree: nodes.document):
                 hw_heading_ids.add(sec_id)
     env._custom_hw_heading_ids[docname] = hw_heading_ids
 
+    # Record sphinx-proof directives in document order for stable numbering.
+    proof_nodes = []
+    for proof_type, node_type in NODE_TYPES.items():
+        if proof_type not in PROOF_COUNTER_TYPES:
+            continue
+        for proof_node in doctree.findall(node_type):
+            proof_nodes.append((proof_node.line or 0, proof_type, proof_node.get("ids", [])))
+    proof_nodes.sort(key=lambda item: item[0])
+    proof_nodes = [(proof_type, node_ids) for _, proof_type, node_ids in proof_nodes]
+    env._custom_proof_nodes[docname] = proof_nodes
+
 
 def on_env_updated(app: Sphinx, env):
     counters = getattr(env, "_custom_start_counters", DEFAULT_COUNTERS)
@@ -292,10 +338,6 @@ def on_env_updated(app: Sphinx, env):
         fig_offsets = {
             "figure": counters["figure"] - 1,
             "table": counters["table"] - 1,
-            "definition": counters["definition"] - 1,
-            "example": counters["example"] - 1,
-            "proposition": counters["proposition"] - 1,
-            "theorem": counters["theorem"] - 1,
         }
         for docname, ftype_map in env.toc_fignumbers.items():
             for ftype, offset in fig_offsets.items():
@@ -306,6 +348,25 @@ def on_env_updated(app: Sphinx, env):
                         ftype_map[ftype][fig_id] = (num_tuple[0] + offset,) + num_tuple[1:]
 
         env._custom_offsets_applied = True
+
+    # Assign continuous sphinx-proof numbers across the exact TOC order.
+    proof_numbers = {
+        "definition": counters["definition"] - 1,
+        "example": counters["example"] - 1,
+        "proposition": counters["proposition"] - 1,
+        "theorem": counters["theorem"] - 1,
+    }
+    proof_numbers_by_id = {}
+    for docname in toc_order:
+        ftype_map = env.toc_fignumbers.setdefault(docname, {})
+        for proof_type, node_ids in env._custom_proof_nodes.get(docname, []):
+            proof_numbers[proof_type] += 1
+            number = (proof_numbers[proof_type],)
+            proof_type_map = ftype_map.setdefault(proof_type, {})
+            for node_id in node_ids:
+                proof_type_map[node_id] = number
+                proof_numbers_by_id[(docname, node_id)] = proof_numbers[proof_type]
+    env._custom_proof_numbers_by_id = proof_numbers_by_id
 
     # 3. Assign global equation numbers across TOC order
     eq_num = counters["equation"] - 1
@@ -413,6 +474,12 @@ def on_doctree_resolved(app: Sphinx, doctree: nodes.document, fromdocname: str):
 def setup(app: Sphinx):
     app.add_node(eq_ref_node, html=(visit_eq_ref_html, depart_eq_ref_html))
     app.add_node(homework_container, html=(visit_homework_html, depart_homework_html))
+    for node_type in NODE_TYPES.values():
+        app.add_node(
+            node_type,
+            html=(visit_proof_enumerable_html, depart_proof_enumerable_html),
+            override=True,
+        )
     app.add_role("eq", EqRefRole(), override=True)
     app.add_directive("homework", HomeworkDirective)
 
