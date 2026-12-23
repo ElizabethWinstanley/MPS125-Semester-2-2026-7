@@ -1,0 +1,46 @@
+title: "MPS125: Mathematical Modelling"
+author: "School of Mathematical and Physical Sciences, University of Sheffield"
+only_build_toc_files: true
+
+execute:
+  execute_notebooks: "off"
+
+html:
+  use_issues_button: false
+  use_repository_button: true
+  use_edit_page_button: true
+  home_page_in_navbar: true
+
+parse:
+  myst_enable_extensions:
+    - amsmath
+    - dollarmath
+    - colon_fence
+    - deflist
+    - smartquotes
+
+sphinx:
+  extra_extensions:
+    - sphinx_proof
+    - custom_counters
+  config:
+    html_static_path:
+      - "_static"
+    html_css_files:
+      - "custom.css"
+    numfig: true
+    numfig_secnum_depth: 0
+    numfig_format:
+      figure: "Figure %s"
+      table: "Table %s"
+      section: "Lecture %s"
+      definition: "Definition %s"
+      example: "Example %s"
+      proposition: "Proposition %s"
+      theorem: "Theorem %s"
+    math_numfig: false
+    math_number_all: false
+    mathjax3_config:
+      tex:
+        tags: "none"
+        processEnvironments: true

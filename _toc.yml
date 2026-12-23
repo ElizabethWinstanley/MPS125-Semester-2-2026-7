@@ -1,0 +1,25 @@
+format: jb-book
+root: index
+options:
+  numbered: true
+chapters:
+  - file: lecture21
+  - file: lecture22
+  - file: lecture23
+  - file: lecture24
+  - file: lecture25
+  - file: lecture26
+  - file: lecture27
+  - file: lecture28
+  - file: lecture29
+  - file: lecture30
+  - file: lecture31
+  - file: lecture32
+  - file: lecture33
+  - file: lecture34
+  - file: lecture35
+  - file: lecture36
+  - file: lecture37
+  - file: lecture38
+  - file: lecture39
+  - file: lecture40
