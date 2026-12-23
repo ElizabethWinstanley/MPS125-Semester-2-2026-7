@@ -5,6 +5,10 @@ only_build_toc_files: true
 execute:
   execute_notebooks: "off"
 
+repository:
+  url: https://github.com/ElizabethWinstanley/MPS125-Semester-2-2026-7
+  branch: main
+
 html:
   use_issues_button: false
   use_repository_button: true
